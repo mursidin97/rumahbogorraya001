@@ -1,0 +1,21 @@
+const WA="6285770388737", KEY="pbr_offer_v2";
+const photos=[
+ ['property-01.jpeg','Tampak depan properti'],['property-02.jpeg','Area depan dan akses masuk'],['property-03.jpeg','Fasad dan halaman'],['property-04.jpeg','Ruang keluarga'],['property-05.jpeg','Kamar'],['property-06.jpeg','Kamar mandi'],['property-07.jpeg','Area kamar mandi'],['property-08.jpeg','Bangunan dan teras'],['property-09.jpeg','Kamar utama'],['property-10.jpeg','Area interior']
+];
+function greeting(h){return h<11?'Selamat pagi.':h<15?'Selamat siang.':h<18?'Selamat sore.':'Selamat malam.'}
+function clock(){const d=new Date();document.querySelector('#clock').textContent=d.toLocaleTimeString('id-ID',{hour12:false});document.querySelector('#date').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#greeting').textContent=greeting(d.getHours())}
+function wa(msg){window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank','noopener')}
+function negotiation(v){v=v.trim();return v?`Halo, saya tertarik dengan PROPERTY BOGOR RAYA di pusat Kota Bogor. Setelah mempertimbangkan legalitas SHM, luas tanah 456 m², luas bangunan 750 m², 16 kamar kos, 2 rumah kontrakan, rumah utama, serta lokasi strategis dekat Istana Bogor dan Stasiun Bogor, saya ingin mengajukan ${v}. Mohon diinformasikan apakah penawaran atau skema tersebut dapat dipertimbangkan. Terima kasih.`:'Tulis penawaran Anda untuk menghasilkan paragraf otomatis.'}
+document.addEventListener('DOMContentLoaded',()=>{
+ clock();setInterval(clock,1000);document.querySelector('#year').textContent=new Date().getFullYear();
+ const grid=document.querySelector('#galleryGrid'), lb=document.querySelector('#lightbox'), lbi=document.querySelector('#lightboxImg'), cap=document.querySelector('#lbCaption');let current=0;
+ photos.forEach((p,i)=>{const a=document.createElement('button');a.className='gallery-item';a.innerHTML=`<img src="assets/images/${p[0]}" alt="${p[1]}" loading="lazy">`;a.addEventListener('click',()=>{current=i;show()});grid.appendChild(a)});
+ function show(){lbi.src=`assets/images/${photos[current][0]}`;lbi.alt=photos[current][1];cap.textContent=`${String(current+1).padStart(2,'0')} / 10 · ${photos[current][1].toUpperCase()}`;lb.classList.add('show')}
+ function close(){lb.classList.remove('show')};document.querySelector('#closeLightbox').onclick=close;document.querySelector('#prev').onclick=()=>{current=(current+photos.length-1)%photos.length;show()};document.querySelector('#next').onclick=()=>{current=(current+1)%photos.length;show()};lb.addEventListener('click',e=>{if(e.target===lb)close()});document.addEventListener('keydown',e=>{if(!lb.classList.contains('show'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')document.querySelector('#prev').click();if(e.key==='ArrowRight')document.querySelector('#next').click()});
+ const offer=document.querySelector('#offer'), text=document.querySelector('#negText'), saved=localStorage.getItem(KEY);if(saved){offer.value=saved;text.textContent=negotiation(saved)}offer.addEventListener('input',()=>{localStorage.setItem(KEY,offer.value);text.textContent=negotiation(offer.value)});
+ document.querySelector('#sendWa').onclick=()=>{if(!offer.value.trim()){offer.focus();return alert('Silakan tuliskan penawaran atau skema negosiasi terlebih dahulu.')}wa(negotiation(offer.value))};
+ document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>wa('Halo, saya tertarik dengan PROPERTY BOGOR RAYA. Saya ingin mendapatkan informasi lebih lanjut mengenai rumah bisnis ini, harga Rp5,5 M, legalitas SHM, kondisi aset, lokasi, dan proses penawarannya.'));
+ document.querySelector('#askWa').onclick=()=>{const q=document.querySelector('#question').value.trim();if(!q){document.querySelector('#question').focus();return alert('Silakan tuliskan pertanyaan Anda terlebih dahulu.')}wa(`Halo, saya ingin bertanya mengenai PROPERTY BOGOR RAYA:\n\n${q}`)};
+ document.querySelectorAll('.questions button').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+ addEventListener('scroll',()=>{const h=document.documentElement;document.querySelector('#progress').style.width=`${(h.scrollTop/(h.scrollHeight-h.clientHeight))*100}%`},{passive:true});
+});
